@@ -71,4 +71,4 @@
 
 - 2026-11-10: After physical receipt, the handover shows the selected item's fixed amount and server-frozen guarantee deadline in Stockholm time. Missing legacy evidence never invents a deadline; recording a guarantee is not balance credit.
 
-- 2026-12-18: Retire new central submissions from the mobile app. Sellers use the store entry point. Existing requests, offers, and balances remain accessible.
+- 2026-12-18: Retire central intake from the mobile app, including test requests, offers, shipping and the standalone balance. Preserve store selection, ordinary store items and payouts. Old links return home without changing store context.

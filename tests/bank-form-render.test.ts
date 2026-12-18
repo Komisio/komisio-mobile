@@ -76,8 +76,8 @@ function harness(
     "expo-crypto": {},
     "@/components/pending-discard": {},
     "@/components/seller-gate": {},
-    "@/lib/central-payout-copy": {
-      centralPayoutCopy: { sv: { bankFirst: "bank" } },
+    "@/lib/payout-bank-copy": {
+      payoutBankCopy: { sv: { bankFirst: "bank" } },
     },
     "@/components/ui": {
       ...Object.fromEntries(
@@ -99,7 +99,6 @@ function harness(
       },
     },
     "@/lib/bank-account": bank,
-    "@/lib/external-stores": {},
     "@/lib/supabase": {},
     "@/lib/bank-country-names": { bankCountryName },
     "@/lib/bank-account-api": {

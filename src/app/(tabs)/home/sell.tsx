@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 
-/** Keep old central intake links usable after new submissions closed. */
+/** Old intake links must not fetch a request or change the selected store. */
 export default function Sell() {
   return <Redirect href="/home" />;
 }

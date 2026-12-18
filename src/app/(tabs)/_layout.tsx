@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { colors } from "@/components/ui";
 import { TabIcon } from "@/components/brand";
 import { useSession } from "@/lib/session";
-import { hasCentralIdentity, hasVerifiedEmail } from "@/lib/identity-gates";
+import { hasVerifiedEmail } from "@/lib/identity-gates";
 import { homeCopy } from "@/lib/home-copy";
 
 export const unstable_settings = { initialRouteName: "home" };
@@ -107,11 +107,7 @@ export default function TabsLayout() {
         name="money"
         options={{
           title: d.tabs.money,
-          href:
-            storeViews ||
-            (!store && !mfaRequired && hasCentralIdentity(session?.user))
-              ? undefined
-              : null,
+          href: storeViews ? undefined : null,
           tabBarButtonTestID: "tab-money",
           tabBarIcon: (props) => <TabIcon name="money" {...props} />,
         }}

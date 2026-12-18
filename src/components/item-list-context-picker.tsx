@@ -5,39 +5,15 @@ import { useSession } from "@/lib/session";
 import { storeSellerCopy } from "@/lib/store-seller-copy";
 import { InfoIcon } from "./brand";
 import { StoreInformation } from "./store-information";
-import { Button, Choice, ItemCard, uiStyles } from "./ui";
+import { Button, ItemCard, uiStyles } from "./ui";
 
 export function ItemListContextPicker({
   showAddress = false,
 }: { showAddress?: boolean } = {}) {
   const { d, locale } = useI18n();
-  const { store, lastStore, chooseStore } = useSession();
-  const previous = store ?? lastStore;
-  const select = (next: typeof store) => {
-    chooseStore(next);
-    router.setParams({
-      source: undefined,
-      sent: undefined,
-      request: undefined,
-      filter: undefined,
-    });
-  };
+  const { store } = useSession();
   return (
     <View style={{ gap: 4 }}>
-      <View style={uiStyles.choices}>
-        <Choice
-          label="Komisio"
-          selected={!store}
-          onPress={() => select(null)}
-        />
-        {previous ? (
-          <Choice
-            label={previous.name}
-            selected={store?.id === previous.id}
-            onPress={() => select(previous)}
-          />
-        ) : null}
-      </View>
       {store ? (
         <ItemCard
           compact

@@ -6,15 +6,10 @@ import { SessionProvider, useSession } from "@/lib/session";
 import { Button, Loading, Message, Screen } from "@/components/ui";
 import { detailHeaderOptions } from "@/components/detail-navigation";
 import { PushBridge } from "@/components/push-bridge";
-import { externalSubmissionCopy } from "@/lib/external-submission-copy";
 import { hasVerifiedEmail } from "@/lib/identity-gates";
-import { externalOfferCopy } from "@/lib/external-offer-copy";
-import { externalItemDetailCopy } from "@/lib/external-item-detail-copy";
-import { externalOnboardingCopy } from "@/lib/external-onboarding-copy";
-import { photoFlowCopy } from "@/lib/photo-flow-copy";
 
 function Routes() {
-  const { d, locale } = useI18n();
+  const { d } = useI18n();
   const { ready, authFailed, retryAuth, store, session, mfaRequired } =
     useSession();
   // No route opens until session and two-step state are known.
@@ -119,28 +114,8 @@ function Routes() {
         />
       </Stack.Protected>
       <Stack.Protected guard={signedIn} redirectTo={homeRoute}>
-        <Stack.Screen
-          name="central-money"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/(tabs)/items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: "Komisio",
-          })}
-        />
-        <Stack.Screen
-          name="external-item/[request]"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/external-items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: externalItemDetailCopy(locale).title,
-          })}
-        />
+        <Stack.Screen name="central-money" />
+        <Stack.Screen name="external-item/[request]" />
         <Stack.Screen
           name="account-deletion"
           options={({ navigation }) =>
@@ -165,56 +140,16 @@ function Routes() {
           name="notifications"
           options={({ navigation }) =>
             detailHeaderOptions(
-              sellerRoutes ? "/(tabs)/profile" : "/external-items",
+              "/(tabs)/profile",
               d.close,
               navigation.canGoBack(),
             )
           }
         />
-        <Stack.Screen
-          name="external-onboarding/[offer]"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/external-items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: externalOnboardingCopy(locale).title,
-          })}
-        />
-        <Stack.Screen
-          name="external-offer/[offer]"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/external-items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: externalOfferCopy(locale).title,
-          })}
-        />
-        <Stack.Screen
-          name="external-items"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/(tabs)/items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: photoFlowCopy(locale).myItems,
-          })}
-        />
-        <Stack.Screen
-          name="photo-sent"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/external-items",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: externalSubmissionCopy(locale).success,
-          })}
-        />
+        <Stack.Screen name="external-onboarding/[offer]" />
+        <Stack.Screen name="external-offer/[offer]" />
+        <Stack.Screen name="external-items" />
+        <Stack.Screen name="photo-sent" />
       </Stack.Protected>
       <Stack.Protected guard={!mfaRequired} redirectTo={homeRoute}>
         <Stack.Screen name="photo-draft" />

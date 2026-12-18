@@ -90,13 +90,14 @@ test("sheets inherit native width and keep dismissal outside the bounded scrolli
 
 test("tabs reserve the home inset once and grow/shrink with measured labels", () => {
   let bottom = 34;
+  let store: object | null = null;
   let dimensions = { width: 390, fontScale: 1 };
   let locale = "sv";
   let measured = { key: "", height: 0 };
   const tabs = compile("../src/app/(tabs)/_layout.tsx", {
     "expo-router": { router: { navigate() {} } },
     "@/lib/session": {
-      useSession: () => ({ store: {}, session: { user: {} } }),
+      useSession: () => ({ store, session: { user: {} } }),
     },
     "@/lib/identity-gates": {
       hasCentralIdentity,
@@ -131,6 +132,13 @@ test("tabs reserve the home inset once and grow/shrink with measured labels", ()
     "@/components/ui": { colors: { surface: "white", softAccent: "sage" } },
     "@/components/brand": { TabIcon: "Icon" },
   });
+  const money = () =>
+    tabs
+      .default()
+      .props.children.find((tab: any) => tab.props.name === "money");
+  assert.equal(money().props.options.href, null);
+  store = { id: "store" };
+  assert.equal(money().props.options.href, undefined);
   const options = () => tabs.default().props.screenOptions;
   assert.equal(options().tabBarStyle.height, 87);
   assert.equal(options().tabBarStyle.backgroundColor, "sage");
@@ -222,47 +230,10 @@ test("native back is preserved with history; direct links retain an accessible e
   hasHistory = true;
   button.props.onPress();
   assert.deepEqual(actions, ["/(tabs)/profile", "back"]);
-  for (const home of [
-    "/welcome",
-    "/login",
-    "/external-items",
-    "/(tabs)/items",
-  ]) {
-    const close = header.photoCloseOptions(home, "Stäng").headerRight();
-    assert.equal(close.props.children.props.children, "Stäng");
-    assert.equal(close.props.accessibilityLabel, "Stäng");
-    assert.equal(close.props.style({ pressed: false })[0].minHeight, 48);
-    close.props.onPress();
-    assert.equal(actions.at(-1), `close:${home}`);
-  }
 });
 
 test("all detail routes configure back navigation with their own fallback", () => {
   const layout = compile("../src/app/_layout.tsx", {
-    "@/lib/external-item-detail-copy": {
-      externalItemDetailCopy: () => ({ title: "About the item" }),
-    },
-    "@/lib/external-onboarding-copy": {
-      externalOnboardingCopy: () => ({ title: "Account" }),
-    },
-    "@/lib/external-offer-copy": {
-      externalOfferCopy: () => ({ title: "Offer" }),
-    },
-    "@/lib/photo-flow-copy": { photoFlowCopy: () => ({ myItems: "My items" }) },
-    "@/lib/item-draft-copy": {
-      itemDraftCopy: () => ({
-        storeTitle: "Store",
-        detailsTitle: "Details",
-        reviewTitle: "Review",
-      }),
-    },
-    "@/lib/photo-draft-copy": { photoDraftCopy: () => ({ title: "Photos" }) },
-    "@/lib/external-submission-copy": {
-      externalSubmissionCopy: () => ({
-        phoneTitle: "Phone",
-        myRequests: "Requests",
-      }),
-    },
     "@/lib/identity-gates": { hasVerifiedEmail },
     "@/components/push-bridge": { PushBridge: "PushBridge" },
     "expo-status-bar": { StatusBar: "StatusBar" },
@@ -324,7 +295,6 @@ test("all detail routes configure back navigation with their own fallback", () =
     "catalogue/[tenant]/[item]": "/(tabs)/items",
     "store-info": "/(tabs)/items",
     "my-items/[tenant]/[item]": "/(tabs)/items",
-    "external-item/[request]": "/external-items",
     language: "/(tabs)/profile",
     notifications: "/(tabs)/profile",
     "account-methods": "/(tabs)/profile",
@@ -350,30 +320,6 @@ test("all detail routes configure back navigation with their own fallback", () =
 test("legacy photo links can redirect home while preserving login, MFA and seller guards", () => {
   let state: Record<string, unknown> = { ready: true };
   const layout = compile("../src/app/_layout.tsx", {
-    "@/lib/external-item-detail-copy": {
-      externalItemDetailCopy: () => ({ title: "About the item" }),
-    },
-    "@/lib/external-onboarding-copy": {
-      externalOnboardingCopy: () => ({ title: "Account" }),
-    },
-    "@/lib/external-offer-copy": {
-      externalOfferCopy: () => ({ title: "Offer" }),
-    },
-    "@/lib/photo-flow-copy": { photoFlowCopy: () => ({ myItems: "My items" }) },
-    "@/lib/item-draft-copy": {
-      itemDraftCopy: () => ({
-        storeTitle: "Store",
-        detailsTitle: "Details",
-        reviewTitle: "Review",
-      }),
-    },
-    "@/lib/photo-draft-copy": { photoDraftCopy: () => ({ title: "Photos" }) },
-    "@/lib/external-submission-copy": {
-      externalSubmissionCopy: () => ({
-        phoneTitle: "Phone",
-        myRequests: "Requests",
-      }),
-    },
     "@/lib/identity-gates": { hasVerifiedEmail },
     "@/components/push-bridge": { PushBridge: "PushBridge" },
     "expo-status-bar": { StatusBar: "StatusBar" },

@@ -57,8 +57,7 @@ This configuration alone does not make the app release-ready.
 Home and Profile open the same store-independent sign-in/registration screen.
 Apple uses native Sign in with Apple on iOS; Google uses the OS authentication
 browser with S256 PKCE on iOS/Android. Email codes create or reopen an account.
-Existing email/password login remains available. Verified email, including Apple
-and Google identities, authorizes central intake without SMS. Signing up creates
+Existing email/password login remains available. Signing up creates
 no store membership or seller record.
 
 Users connect another method under Profile → Sign-in methods;
@@ -81,61 +80,16 @@ Before distribution, configure each target Supabase project:
 Provider secrets are never shipped in the app. Unconfigured providers are disabled
 and email remains available. Web is a local test surface, not a deployed OAuth client.
 
-## Photo drafts
+## Selling through a store
 
-Home provides separate Komisio and store entry points, before and after
-login. Komisio opens the first photo step directly; Close returns to Home.
-Legacy `/home/sell` links redirect to that photo step. The bundled `assets/photos/home-dress.png` is the
-owner-selected AI-generated hanger variant, created for Komisio in this task.
-The compact `assets/photos/photo-guide.webp` collage was generated for the
-photo guide. Its information icon opens short photo tips and explains that
-Komisio uses the images for assessment, pricing and handover documentation.
-Shipping collects first name, last name, contact phone and Swedish postal address.
-These sender details are saved in Profile and shown before booking. Each booked
-parcel displays its frozen sender; later profile edits do not rewrite a booking.
+Choose a store from Home, My items or Profile. Without a selected store,
+My items shows the store picker. Overview and Money require a selected store
+and a verified account. Store item notifications open the matching store.
 
-The same native iOS/Android app offers **Photograph an item** on the store picker
-and in **My items**. `/photo-draft` works in signed builds, including TestFlight,
-without development flags. Existing authentication and MFA guards still apply.
-
-The screen takes or selects up to eight photos for one item. Every completed
-edit saves a local draft: private app files on iOS/Android and a dedicated
-IndexedDB database on web. Closing and reopening the preview restores it.
-Removing photos or clearing the draft never deletes library originals. Camera
-permission is requested on Start taking photos; no microphone access is used.
-The camera stays open for consecutive photos. After the first photo, the entry
-action becomes Take more photos; the phone library remains available.
-After a successful save, imported files inside the app's own picker cache are
-removed on a best-effort basis. Uncommitted files are left for the OS to reclaim.
-
-The standard store build includes the native image picker and iOS camera/photo
-purpose strings. Use the existing `production` EAS profile for iOS, then upload
-that exact build to TestFlight. Test camera/library permissions, app restart,
-offline recovery and existing seller flows on the signed app before public
-release. Android uses the same code and its existing build profile. Web/export
-checks do not establish native-device behavior.
-
-After the photos, resolve the platform's central Komisio recipient, enter the
-description, brand, condition and optional desired seller compensation, then
-review the draft. Ordinary store access remains a separate path. The central
-recipient is rechecked before saving; unavailable configuration retains the draft.
-
-Step 2 automatically uploads and analyzes the image set for an email-verified
-identity. Guests can enter details manually or sign in with Apple, Google or
-email and return to the same step. All uploads must finish before analysis starts. The existing private
-journal reuses the same analysis on return or retry, and suggestions fill empty
-fields without replacing manual entries. Leaving the screen prevents a later
-upload completion from starting analysis while hidden. Errors leave manual
-entry available; retry reconciles the original request.
-
-Version 1 photo manifests remain readable and upgrade on the next edit without
-discarding images. Item details persist alongside the photos; stale editors are
-rejected instead of overwriting newer changes. Leaving an edited form asks
-whether to save. Drafts stay on the current device, including offline.
-
-Photo analysis creates suggestions only. Sending a request to Komisio still
-requires the separate review and explicit submission action; analysis does not
-accept an offer, create a handover or credit a seller balance.
+Central intake has been retired. Links to the former submission, offer,
+handover and central balance screens return Home without changing the store.
+The app no longer requests camera or photo library access for submissions.
+Catalogue images remain available through authenticated reads.
 
 ## Continuous integration
 
