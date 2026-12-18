@@ -2,11 +2,10 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as Crypto from "expo-crypto";
-import { CentralPayoutPreference } from "./central-payout-preference";
 import { PendingDiscard } from "./pending-discard";
 import { BalanceCard } from "./balance-card";
 import { BankAccount } from "./bank-account";
-import { centralPayoutCopy } from "@/lib/central-payout-copy";
+import { payoutBankCopy } from "@/lib/payout-bank-copy";
 import {
   Button,
   Choice,
@@ -38,13 +37,13 @@ export function SellerPayouts({
   user,
   tenant,
   seller,
-  central = false,
+  slug,
   inTab = true,
 }: {
   user: string;
   tenant: string;
   seller: string;
-  central?: boolean;
+  slug: string;
   inTab?: boolean;
 }) {
   const { d, locale } = useI18n(),
@@ -57,9 +56,9 @@ export function SellerPayouts({
   const read = useMemo(
     () =>
       createScopedRead((signal) =>
-        readPayouts(tenant, seller, payoutOffset(page), signal, central),
+        readPayouts(tenant, seller, payoutOffset(page), signal),
       ),
-    [tenant, seller, page, central],
+    [tenant, seller, page],
   );
   const writer = useMemo(
     () => payoutWriter(user, tenant, seller),
@@ -105,6 +104,7 @@ export function SellerPayouts({
         user={user}
         tenant={tenant}
         seller={seller}
+        slug={slug}
         onReturnToPayout={returnToPayout}
         inTab={inTab}
       />
@@ -112,7 +112,7 @@ export function SellerPayouts({
   }
   return (
     <Screen
-      title={central ? `${d.tabs.money} · Komisio` : d.tabs.money}
+      title={d.tabs.money}
       bottomSafeArea={!inTab}
       topSafeArea={inTab}
       refresh={{
@@ -194,7 +194,7 @@ export function SellerPayouts({
       {change.status === "conflict" &&
       change.code === "PAYOUT_BANK_REQUIRED" ? (
         <>
-          <Message>{centralPayoutCopy[locale].bankFirst}</Message>
+          <Message>{payoutBankCopy[locale].bankFirst}</Message>
           <Button label={d.bank.title} onPress={() => setAddingBank(true)} />
         </>
       ) : change.status === "success" || change.status === "conflict" ? (
@@ -219,7 +219,7 @@ export function SellerPayouts({
             {state.failure === "denied" ? t.denied : t.failed}
           </Message>
           <Button label={d.retry} onPress={() => void read.refresh()} />
-          {state.failure === "denied" && !central ? (
+          {state.failure === "denied" ? (
             <Button
               label={d.login.changeStore}
               onPress={() => {
@@ -231,13 +231,8 @@ export function SellerPayouts({
       ) : data ? (
         <>
           <BalanceCard balance={data.balance} currency={data.currency} />
-          {central || data.automatic ? (
+          {data.automatic ? (
             <>
-              <CentralPayoutPreference
-                user={user}
-                tenant={tenant}
-                seller={seller}
-              />
               <Text style={styles.heading}>{t.historyShort}</Text>
             </>
           ) : (
@@ -252,7 +247,7 @@ export function SellerPayouts({
               ))}
             </View>
           )}
-          {!central && !data.automatic && view === "request" ? (
+          {!data.automatic && view === "request" ? (
             <>
               {change.status === "ready" ? (
                 <PayoutForm
@@ -331,20 +326,11 @@ export function SellerPayouts({
           )}
         </>
       ) : null}
-      {!central && !data?.automatic ? (
+      {!data?.automatic ? (
         <View style={{ gap: 8 }}>
           <NavigationRow
             label={d.bank.title}
-            onPress={() =>
-              router.push(
-                central
-                  ? {
-                      pathname: "/central-money",
-                      params: { tenant, section: "bank" },
-                    }
-                  : "/bank-account",
-              )
-            }
+            onPress={() => router.push("/bank-account")}
           />
         </View>
       ) : null}

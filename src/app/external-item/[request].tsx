@@ -1,1 +1,1 @@
-export { ExternalItemDetailsScreen as default } from "@/components/external-item-details-screen";
+export { default } from "../(tabs)/home/sell";

@@ -3,24 +3,14 @@ import { SellerGate } from "@/components/seller-gate";
 import { SellerItems } from "@/components/seller-items";
 import { useSession } from "@/lib/session";
 import { hasVerifiedEmail } from "@/lib/identity-gates";
-import { ExternalItemsScreen } from "@/components/external-items-screen";
-import { LoginOptions } from "@/components/login-options";
-import { Screen } from "@/components/ui";
+import ChooseStore from "@/components/store-picker-screen";
 import { StoreIntroduction } from "@/components/store-introduction";
 
 export default function ItemsTab() {
   const { d } = useI18n();
   const { account, session, store } = useSession();
-  if (store && (!session || !hasVerifiedEmail(session.user)))
-    return <StoreIntroduction />;
-  if (!session)
-    return (
-      <Screen title={d.tabs.items} bottomSafeArea={false}>
-        <LoginOptions />
-      </Screen>
-    );
-  if (!store || !hasVerifiedEmail(session.user))
-    return <ExternalItemsScreen inTab />;
+  if (!store) return <ChooseStore inTab />;
+  if (!session || !hasVerifiedEmail(session.user)) return <StoreIntroduction />;
   return (
     <SellerGate
       bottomSafeArea={false}
@@ -41,4 +31,3 @@ export default function ItemsTab() {
     </SellerGate>
   );
 }
-export { ExternalFlowError as ErrorBoundary } from "@/components/external-flow-error";

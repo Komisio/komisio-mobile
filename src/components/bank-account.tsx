@@ -3,8 +3,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { PendingDiscard } from "@/components/pending-discard";
-import { readCentralRecipient } from "@/lib/external-stores";
-import { supabase } from "@/lib/supabase";
 import {
   Button,
   uiStyles,
@@ -14,7 +12,7 @@ import {
   Screen,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
-import { centralPayoutCopy } from "@/lib/central-payout-copy";
+import { payoutBankCopy } from "@/lib/payout-bank-copy";
 import { useSession } from "@/lib/session";
 import { createScopedRead } from "@/lib/scoped-read";
 import { bankCountryName } from "@/lib/bank-country-names";
@@ -45,7 +43,7 @@ export function BankAccount({
   user: string;
   tenant: string;
   seller: string;
-  slug?: string;
+  slug: string;
   inTab?: boolean;
   embedded?: boolean;
   onReturnToPayout?: () => void;
@@ -62,14 +60,8 @@ export function BankAccount({
     [user, tenant, seller],
   );
   const countryRead = useMemo(
-    () =>
-      createScopedRead(async (signal) => {
-        if (slug) return readBankCountry(slug, signal);
-        const central = await readCentralRecipient(supabase);
-        if (!central || central.id !== tenant) throw new Error("STORE_CHANGED");
-        return central.country;
-      }),
-    [slug, tenant],
+    () => createScopedRead((signal) => readBankCountry(slug, signal)),
+    [slug],
   );
   const country = useSyncExternalStore(
     countryRead.subscribe,
@@ -208,7 +200,7 @@ export function BankAccount({
             {bank.failure === "denied" ? t.denied : t.failed}
           </Message>
           <Button label={d.retry} onPress={() => void read.refresh()} />
-          {bank.failure === "denied" && slug ? (
+          {bank.failure === "denied" ? (
             <Button
               label={d.login.changeStore}
               onPress={() => {
@@ -260,7 +252,7 @@ export function BankAccount({
       topSafeArea={inTab}
       bottomSafeArea={!inTab}
       title={t.title}
-      intro={onReturnToPayout ? centralPayoutCopy[locale].bankFirst : t.intro}
+      intro={onReturnToPayout ? payoutBankCopy[locale].bankFirst : t.intro}
     >
       {content}
     </Screen>

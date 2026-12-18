@@ -4,7 +4,6 @@ import { compilePreview } from "./helpers/compile-preview.ts";
 import * as gates from "../src/lib/identity-gates.ts";
 import { accountAuthCopy } from "../src/lib/account-auth-copy.ts";
 import { accountReturnPath } from "../src/lib/account-return-path.ts";
-import { photoAnalysisCopy } from "../src/lib/photo-analysis-copy.ts";
 
 const react = {
   useState: (value: any) => [
@@ -24,7 +23,7 @@ const ui = {
   uiStyles: {},
   colors: {},
 };
-test("a retained verified Apple identity with empty primary email returns to the central flow without a store or another provider call", () => {
+test("a retained verified Apple identity with empty primary email returns home without a store or another provider call", () => {
   let session: any = {
     user: {
       id: "owner",
@@ -82,59 +81,4 @@ test("a retained verified Apple identity with empty primary email returns to the
     "/account-methods",
     "an unsupported retained session is completed explicitly instead of failing as an account switch",
   );
-});
-
-test("the actual photo panel starts guest suggestions without accessing any auth module or rendering a login step", async () => {
-  const calls: string[] = [],
-    effects: (() => unknown)[] = [];
-  const output = {
-    description: "Dress",
-    brand: null,
-    condition: "good",
-    notes: "",
-  };
-  const { PhotoAnalysisPanel } = compilePreview(
-    "components/photo-analysis-panel.tsx",
-    {
-      react,
-      "expo-router": {
-        useFocusEffect: (effect: () => unknown) => effects.push(effect),
-      },
-      "react-native": {
-        ActivityIndicator: "ActivityIndicator",
-        Text: "Text",
-        View: "View",
-      },
-      "@/lib/i18n": { useI18n: () => ({ locale: "sv" }) },
-      "@/lib/photo-analysis-copy": { photoAnalysisCopy },
-      "@/lib/guest-photo-analysis-runtime": {
-        guestPhotoAnalysis: async () => ({
-          prepare: async () => {
-            calls.push("prepare");
-          },
-          analyze: async () => {
-            calls.push("analyze");
-            return { status: "ready", output };
-          },
-        }),
-      },
-      "./ui": ui,
-    },
-  );
-  let suggestion: any = null;
-  const wrapper = PhotoAnalysisPanel({
-    snapshot: {
-      draft: { draftId: "draft", store: { id: "central" } },
-      photos: [{ id: "photo" }],
-    },
-    disabled: false,
-    onSuggestion: (v: any) => {
-      suggestion = v;
-    },
-  });
-  wrapper.type(wrapper.props);
-  effects.forEach((run) => run());
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(calls, ["prepare", "analyze"]);
-  assert.equal(suggestion.description, "Dress");
 });

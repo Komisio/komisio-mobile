@@ -221,7 +221,7 @@ test("profile exposes one store action, language detail, financial links and log
   assert.ok(!central.some((n) => n.props.children === "relay@example.test"));
   assert.equal(
     central.filter((n) => n.type === "CentralShippingAddress").length,
-    1,
+    0,
   );
   assert.ok(
     !central.some(

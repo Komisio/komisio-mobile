@@ -2,7 +2,7 @@
 export const appId = "com.inority.komisio";
 export const screens = [
   "home",
-  "photos",
+  "store-picker",
   "overview",
   "my-items",
   "money",
@@ -170,13 +170,10 @@ export function captureFlow(locale) {
     wait(homeTitle),
     { waitForAnimationToEnd: { timeout: 10000 } },
     { takeScreenshot: { path: screenshotName(locale, 0) } },
-    { tapOn: sv ? "Sälj via Komisio" : "Sell through Komisio" },
-    wait(sv ? "Börja fota" : "Start taking photos"),
+    { tapOn: storeChoice },
+    wait(sv ? "Välj butik" : "Choose store"),
     { waitForAnimationToEnd: { timeout: 10000 } },
     { takeScreenshot: { path: screenshotName(locale, 1) } },
-    { tapOn: sv ? "Stäng" : "Close" },
-    wait(homeTitle),
-    { tapOn: storeChoice },
     {
       scrollUntilVisible: {
         element: { text: literal(store) },

@@ -10,7 +10,7 @@ const cli = join(
   "bin/expo-modules-autolinking.js",
 );
 
-test("native photo permissions include iOS purpose strings and Android camera without microphone", () => {
+test("native builds omit intake camera, photo and microphone permissions", () => {
   const result = spawnSync(
     process.execPath,
     [
@@ -33,29 +33,24 @@ test("native photo permissions include iOS purpose strings and Android camera wi
     "NSCameraUsageDescription",
     "NSPhotoLibraryUsageDescription",
   ])
-    assert.ok(mods.ios.infoPlist[name]?.length > 20, name);
+    assert.equal(mods.ios.infoPlist[name], undefined, name);
   assert.equal(mods.ios.infoPlist.NSMicrophoneUsageDescription, undefined);
   const permissions = mods.android.manifest.manifest["uses-permission"].map(
     (p: any) => p.$,
   );
-  assert.ok(
-    !permissions.some(
-      (p: any) =>
-        p["android:name"] === "android.permission.CAMERA" &&
-        p["tools:node"] === "remove",
-    ),
-  );
-  assert.ok(
-    permissions.some(
-      (p: any) =>
-        p["android:name"] === "android.permission.RECORD_AUDIO" &&
-        p["tools:node"] === "remove",
-    ),
-  );
+  for (const permission of ["CAMERA", "RECORD_AUDIO", "READ_MEDIA_IMAGES"]) {
+    assert.ok(
+      !permissions.some(
+        (p: any) =>
+          p["android:name"] === "android.permission." + permission &&
+          p["tools:node"] !== "remove",
+      ),
+    );
+  }
 });
 
 for (const platform of ["apple", "android"]) {
-  test(`native ${platform} resolution includes the photo picker and existing app modules`, () => {
+  test(`native ${platform} resolution keeps store modules and removes photo capture`, () => {
     const result = spawnSync(
       process.execPath,
       [cli, "resolve", "--platform", platform, "--json"],
@@ -70,8 +65,6 @@ for (const platform of ["apple", "android"]) {
       (m: { packageName: string }) => m.packageName,
     );
     for (const retained of [
-      "expo-camera",
-      "expo-image-picker",
       "expo-file-system",
       "expo-notifications",
       "expo-secure-store",
@@ -79,7 +72,11 @@ for (const platform of ["apple", "android"]) {
       "expo-localization",
     ])
       assert.ok(modules.includes(retained), retained);
-    if (platform === "android")
-      assert.ok(modules.includes("expo-image-loader"));
+    for (const removed of [
+      "expo-camera",
+      "expo-image-picker",
+      "expo-image-manipulator",
+    ])
+      assert.ok(!modules.includes(removed), removed);
   });
 }

@@ -10,7 +10,6 @@ import {
   hasVerifiedEmail,
   profileSessionMethod,
 } from "@/lib/identity-gates";
-import { CentralShippingAddress } from "./central-shipping-address";
 import { accountAuthCopy } from "@/lib/account-auth-copy";
 import { accountDeletionCopy } from "@/lib/account-deletion-copy";
 import { storeSellerCopy } from "@/lib/store-seller-copy";
@@ -87,17 +86,19 @@ export function ProfileScreen() {
         </Card>
       )}
       <Card>
-        <Text style={styles.caption}>
-          {storeSellerCopy[locale].selectedStore}
-        </Text>
-        <Text accessibilityRole="header" style={uiStyles.heading}>
-          {store?.name ?? "Komisio"}
-        </Text>
         {store ? (
-          <NavigationRow
-            label={storeSellerCopy[locale].handInInfo}
-            onPress={() => router.push("/store-info")}
-          />
+          <>
+            <Text style={styles.caption}>
+              {storeSellerCopy[locale].selectedStore}
+            </Text>
+            <Text accessibilityRole="header" style={uiStyles.heading}>
+              {store.name}
+            </Text>
+            <NavigationRow
+              label={storeSellerCopy[locale].handInInfo}
+              onPress={() => router.push("/store-info")}
+            />
+          </>
         ) : null}
         <Button
           variant="text"
@@ -115,13 +116,6 @@ export function ProfileScreen() {
             label={pushCopy[locale].title}
             onPress={() => router.push("/notifications")}
           />
-          {identity ? (
-            <CentralShippingAddress
-              key={session.user.id}
-              user={session.user.id}
-              hideUnavailable
-            />
-          ) : null}
         </>
       ) : null}
       <View style={styles.group}>

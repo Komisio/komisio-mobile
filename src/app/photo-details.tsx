@@ -1,1 +1,1 @@
-export { PhotoDetailsScreen as default } from "@/components/photo-details-screen";
+export { default } from "./(tabs)/home/sell";

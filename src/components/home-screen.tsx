@@ -25,17 +25,6 @@ export function HomeScreen() {
         {t.title}
       </Text>
       <ItemCard
-        label={t.komisio}
-        tone="soft"
-        onPress={() => {
-          chooseStore(null);
-          router.push("/photo-draft");
-        }}
-      >
-        <Text style={uiStyles.heading}>{t.komisio}</Text>
-        <Text style={uiStyles.note}>{t.komisioHint}</Text>
-      </ItemCard>
-      <ItemCard
         label={
           destinationStore ? `${t.store} · ${destinationStore.name}` : t.store
         }

@@ -70,3 +70,5 @@
 - 2026-11-10: My items uses actual linked handover state to distinguish Ready for drop-off from Received and opens accepted requests directly at account/handover. Receipt is not labelled on-sale or credited; older offer reads without progress remain compatible.
 
 - 2026-11-10: After physical receipt, the handover shows the selected item's fixed amount and server-frozen guarantee deadline in Stockholm time. Missing legacy evidence never invents a deadline; recording a guarantee is not balance credit.
+
+- 2026-12-18: Retire central intake from the mobile app, including test requests, offers, shipping and the standalone balance. Preserve store selection, ordinary store items and payouts. Old links return home without changing store context.

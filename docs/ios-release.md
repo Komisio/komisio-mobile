@@ -20,7 +20,7 @@ account until an organization transfer is separately verified.
 
 Apple approved version `2.0.0` and closed that release train. Build `56` was
 uploaded successfully but subsequently rejected with ITMS-90186 and ITMS-90062.
-Version `2.0.2` is the next TestFlight candidate, including native photo drafts.
+Version `2.0.2` is the next TestFlight candidate. The current candidate removes photo intake.
 Use the standard `production` profile; no development flag or separate native
 implementation is needed. TestFlight distribution is separate from choosing a
 build for App Review/public release. The same codebase builds Android, and
@@ -164,7 +164,7 @@ npx eas-cli@latest workflow:run .eas/workflows/capture-appstore.yml \
 
 The capture runs the ordinary app in a disposable 13-inch iPad Pro simulator
 on an EAS macOS worker. It selects the language/store through the UI, signs in,
-and visits Home, the empty photo step, Overview, My Items, Money, Store and Profile. It performs no financial
+and visits Home, the store picker, Overview, My Items, Money, Store and Profile. It performs no financial
 writes. Maestro runs locally on that worker; no Maestro Cloud subscription or
 Expo Simulators partner access is needed. Its diagnostic reports and command
 output can contain expanded credentials, so they are never uploaded or printed.

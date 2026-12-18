@@ -15,7 +15,9 @@ import {
 } from "@/components/ui";
 
 // S01: stores that chose to appear in the app (public_app_stores).
-export default function ChooseStore() {
+export default function ChooseStore({
+  inTab = false,
+}: { inTab?: boolean } = {}) {
   const { d } = useI18n();
   const { chooseStore } = useSession();
   const [stores, setStores] = useState<AppStore[] | null>(null);
@@ -45,7 +47,7 @@ export default function ChooseStore() {
     <Screen
       title={d.store.title}
       intro={d.store.intro}
-      topSafeArea={false}
+      topSafeArea={inTab}
       bottomSafeArea={false}
     >
       <LanguagePicker />
@@ -82,6 +84,7 @@ export default function ChooseStore() {
                 label={s.name}
                 onPress={() => {
                   chooseStore(s);
+                  if (inTab) return;
                   // Finish the Home stack before selecting the sibling tab.
                   router.dismissTo("/home");
                   router.navigate("/(tabs)/items");

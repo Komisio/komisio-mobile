@@ -8,45 +8,10 @@ export type SellerPushData = {
   sellerId: string;
   itemId: string;
 };
-export type ExternalPushData = {
-  v: 2;
-  notificationId: string;
-  kind:
-    | "external_item_offered"
-    | "external_item_declined"
-    | "external_item_purchased";
-  tenantId: string;
-  ownerId: string;
-  requestId: string;
-  offerId: string | null;
-};
-export type PushData = SellerPushData | ExternalPushData;
+export type PushData = SellerPushData;
 export function parsePushData(input: unknown): PushData | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const d = input as Record<string, unknown>;
-  if (d.v === 2) {
-    if (
-      ![d.notificationId, d.tenantId, d.ownerId, d.requestId].every(isId) ||
-      ![
-        "external_item_offered",
-        "external_item_declined",
-        "external_item_purchased",
-      ].includes(String(d.kind)) ||
-      (d.kind === "external_item_offered"
-        ? !isId(d.offerId)
-        : d.offerId !== null)
-    )
-      return null;
-    return {
-      v: 2,
-      notificationId: String(d.notificationId),
-      tenantId: String(d.tenantId),
-      ownerId: String(d.ownerId),
-      requestId: String(d.requestId),
-      offerId: d.offerId as string | null,
-      kind: d.kind as ExternalPushData["kind"],
-    };
-  }
   if (
     d.v !== 1 ||
     !["item_registered", "item_sold"].includes(String(d.kind)) ||

@@ -28,14 +28,9 @@ test("the selected store wins over a stale central source parameter", () => {
     "@/components/seller-gate": { SellerGate: "Gate" },
     "@/components/seller-items": { SellerItems: "StoreItems" },
     "@/components/store-introduction": { StoreIntroduction: "Introduction" },
-    "@/components/external-items-screen": {
-      ExternalItemsScreen: "CentralItems",
-    },
-    "@/components/login-options": { LoginOptions: "Login" },
-    "@/components/ui": { Screen: "Screen" },
-    "@/components/external-flow-error": { ExternalFlowError: "Error" },
+    "@/components/store-picker-screen": { __esModule: true, default: "Stores" },
   });
-  assert.equal(screen.default().type, "CentralItems");
+  assert.equal(screen.default().type, "Stores");
   current = {
     store,
     session,
@@ -55,46 +50,11 @@ test("the selected store wins over a stale central source parameter", () => {
   current = { ...current, session: null };
   assert.equal(screen.default().type, "Introduction");
   current = { ...current, store: null };
-  assert.equal(screen.default().type, "Screen");
+  assert.equal(screen.default().type, "Stores");
 });
 
-test("explicit central links select Komisio once and retain their request without a source override", () => {
-  let active: typeof store | null = store;
-  const effects: (() => void)[] = [];
-  const selected: (typeof store | null)[] = [];
-  const screen = compilePreview("app/external-items.tsx", {
-    react: { useEffect: (fn: () => void) => effects.push(fn) },
-    "expo-router": {
-      Redirect: "Redirect",
-      useLocalSearchParams: () => ({ sent: "request-a", request: "request-a" }),
-    },
-    "@/lib/session": {
-      useSession: () => ({
-        store: active,
-        chooseStore: (next: typeof store | null) => {
-          active = next;
-          selected.push(next);
-        },
-      }),
-    },
-    "@/components/ui": { Loading: "Loading" },
-  });
-  assert.equal(screen.default().type, "Loading");
-  effects.shift()!();
-  const redirected = screen.default();
-  effects.shift()!();
-  assert.deepEqual(selected, [null]);
-  assert.equal(redirected.type, "Redirect");
-  assert.equal(redirected.props.href.pathname, "/(tabs)/items");
-  assert.equal(redirected.props.href.params.request, "request-a");
-  assert.equal(redirected.props.href.params.sent, "request-a");
-  assert.equal(redirected.props.href.params.source, undefined);
-});
-
-test("the visible picker switches back to the remembered store and clears stale request hints", () => {
-  let active: typeof store | null = store;
-  const params: any[] = [],
-    routes: any[] = [];
+test("store information and changing stores remain available without a central option", () => {
+  const routes: any[] = [];
   const picker = compilePreview("components/item-list-context-picker.tsx", {
     "@/lib/store-seller-copy": {
       storeSellerCopy: {
@@ -109,7 +69,6 @@ test("the visible picker switches back to the remembered store and clears stale 
     "react-native": { View: "View" },
     "expo-router": {
       router: {
-        setParams: (p: unknown) => params.push(p),
         push: (p: unknown) => routes.push(p),
       },
     },
@@ -117,44 +76,21 @@ test("the visible picker switches back to the remembered store and clears stale 
       useI18n: () => ({ locale: "sv", d: { store: { title: "Välj butik" } } }),
     },
     "@/lib/session": {
-      useSession: () => ({
-        store: active,
-        lastStore: store,
-        session,
-        chooseStore: (next: typeof store | null) => {
-          active = next;
-        },
-      }),
+      useSession: () => ({ store }),
     },
     "@/lib/identity-gates": { hasVerifiedEmail },
     "./ui": {
       Button: "Button",
-      Choice: "Choice",
       ItemCard: "ItemCard",
       uiStyles: {},
     },
   });
-  let rendered = picker.ItemListContextPicker();
-  let choices = rendered.props.children[0].props.children;
-  assert.equal(choices[1].props.label, store.name);
-  assert.equal(choices[1].props.selected, true);
-  assert.match(rendered.props.children[1].props.label, new RegExp(store.name));
-  rendered.props.children[1].props.onPress();
-  assert.equal(routes.shift(), "/store-info");
-  assert.equal(rendered.props.children[2].props.label, "Välj annan butik");
-  choices[0].props.onPress();
-  assert.equal(active, null);
-  rendered = picker.ItemListContextPicker();
-  choices = rendered.props.children[0].props.children;
-  assert.equal(choices[0].props.selected, true);
-  assert.equal(choices[1].props.label, store.name);
-  choices[1].props.onPress();
-  assert.equal(active, store);
-  assert.equal(params.length, 2);
-  assert.equal(params[1].request, undefined);
-  assert.equal(params[1].source, undefined);
-  rendered.props.children[2].props.onPress();
-  assert.equal(routes[0], "/home/stores");
+  const children = picker.ItemListContextPicker().props.children;
+  assert.equal(children.length, 2);
+  assert.match(children[0].props.label, new RegExp(store.name));
+  children[0].props.onPress();
+  children[1].props.onPress();
+  assert.deepEqual(routes, ["/store-info", "/home/stores"]);
 });
 
 function provider(
@@ -259,7 +195,7 @@ function provider(
   return { render, storage };
 }
 
-test("central intake retains the previous store and rapid switches persist the final choice", async () => {
+test("clearing the selection retains the previous store and rapid switches persist the final choice", async () => {
   const p = provider({ "komisio.store": JSON.stringify(store) });
   await tick();
   assert.equal(p.render().store.id, store.id);

@@ -123,7 +123,7 @@ test("capture flows only log in and navigate; passwords stay as runtime referenc
       (cmd: Record<string, unknown>) => "tapOn" in cmd,
     );
     assert.ok(
-      taps.some((cmd: { tapOn?: unknown }) =>
+      !taps.some((cmd: { tapOn?: unknown }) =>
         JSON.stringify(cmd.tapOn).includes("Komisio"),
       ),
     );
