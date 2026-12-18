@@ -9,7 +9,6 @@ import {
   colors,
   uiStyles,
 } from "@/components/ui";
-import { PhotoCapacity } from "@/components/photo-flow-ui";
 import { ExternalItemRow } from "@/components/external-item-row";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
@@ -29,7 +28,6 @@ export default function PhotoSent() {
     owner: string;
     request: string;
     item: ExternalRequest;
-    count: number;
   } | null>(null);
   const [failed, setFailed] = useState(false),
     [retry, setRetry] = useState(0);
@@ -44,8 +42,8 @@ export default function PhotoSent() {
         return;
       }
       const api = externalRequestApi(owner);
-      void Promise.all([api.lookup(request), api.list()])
-        .then(([item, page]) => {
+      void api.lookup(request)
+        .then((item) => {
           if (!current) return;
           if (!item) {
             setFailed(true);
@@ -55,7 +53,7 @@ export default function PhotoSent() {
             router.replace("/external-items");
             return;
           }
-          setResult({ owner, request, item, count: page.activeCount });
+          setResult({ owner, request, item });
         })
         .catch(() => {
           if (current) setFailed(true);
@@ -103,12 +101,6 @@ export default function PhotoSent() {
             </Text>
           </View>
           <ExternalItemRow owner={data.owner} item={data.item} />
-          <PhotoCapacity count={data.count} />
-          <Button
-            label={t.newItem}
-            disabled={data.count >= 30}
-            onPress={() => router.replace("/photo-draft")}
-          />
         </>
       )}
       <Button

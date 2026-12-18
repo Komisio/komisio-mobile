@@ -65,7 +65,7 @@ export function BankAccount({
     () =>
       createScopedRead(async (signal) => {
         if (slug) return readBankCountry(slug, signal);
-        const central = await readCentralRecipient(supabase);
+        const central = await readCentralRecipient(supabase, "fulfillment");
         if (!central || central.id !== tenant) throw new Error("STORE_CHANGED");
         return central.country;
       }),

@@ -347,7 +347,7 @@ test("all detail routes configure back navigation with their own fallback", () =
   }
 });
 
-test("photo drafts are available in the signed app while preserving login, MFA and seller guards", () => {
+test("legacy photo links can redirect home while preserving login, MFA and seller guards", () => {
   let state: Record<string, unknown> = { ready: true };
   const layout = compile("../src/app/_layout.tsx", {
     "@/lib/external-item-detail-copy": {

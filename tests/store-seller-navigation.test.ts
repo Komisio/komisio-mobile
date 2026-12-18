@@ -44,7 +44,13 @@ test("the store card opens the named store, restores it from central, or opens t
       uiStyles: {},
     },
   });
-  const card = () => home.HomeScreen().props.children[3];
+  const card = () => {
+    const cards = home.HomeScreen().props.children.filter(
+      (child: { type?: string } | null) => child?.type === "ItemCard",
+    );
+    assert.equal(cards.length, 1);
+    return cards[0];
+  };
   assert.match(card().props.label, /Example store/);
   card().props.onPress();
   active = null;

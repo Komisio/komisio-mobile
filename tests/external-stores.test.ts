@@ -50,6 +50,8 @@ test("central recipient is explicit, branded and limited to Sweden/SEK without d
   };
   assert.equal((await readCentralRecipient(client))?.id, store.id);
   assert.deepEqual(calls[0], ["public_central_app_recipient", {}]);
+  assert.equal((await readCentralRecipient(client, "fulfillment"))?.id, store.id);
+  assert.deepEqual(calls[1], ["central_app_fulfillment_recipient", {}]);
   for (const invalid of [
     { ...store, country: "SE" },
     { ...store, name: "Komisio", country: "DE" },

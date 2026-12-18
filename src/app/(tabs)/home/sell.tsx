@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 
-/** Preserve old links while starting central intake at the photo step. */
+/** Keep old central intake links usable after new submissions closed. */
 export default function Sell() {
-  return <Redirect href="/photo-draft" />;
+  return <Redirect href="/home" />;
 }

@@ -4,13 +4,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider, useSession } from "@/lib/session";
 import { Button, Loading, Message, Screen } from "@/components/ui";
-import {
-  detailHeaderOptions,
-  photoCloseOptions,
-} from "@/components/detail-navigation";
+import { detailHeaderOptions } from "@/components/detail-navigation";
 import { PushBridge } from "@/components/push-bridge";
-import { photoDraftCopy } from "@/lib/photo-draft-copy";
-import { itemDraftCopy } from "@/lib/item-draft-copy";
 import { externalSubmissionCopy } from "@/lib/external-submission-copy";
 import { hasVerifiedEmail } from "@/lib/identity-gates";
 import { externalOfferCopy } from "@/lib/external-offer-copy";
@@ -35,7 +30,6 @@ function Routes() {
   const sellerRoutes =
     Boolean(store) && signedIn && hasVerifiedEmail(session?.user);
   const homeRoute = session && mfaRequired ? "/mfa" : "/home";
-  const photoHome = "/home";
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="auth-callback" />
@@ -222,51 +216,11 @@ function Routes() {
           })}
         />
       </Stack.Protected>
-      <Stack.Protected guard={!session || signedIn} redirectTo={homeRoute}>
-        <Stack.Screen
-          name="photo-draft"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(photoHome, d.close, navigation.canGoBack()),
-            title: photoDraftCopy(locale).title,
-            ...photoCloseOptions(photoHome, d.close, true),
-          })}
-        />
-        <Stack.Screen
-          name="photo-store"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/photo-draft",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: itemDraftCopy(locale).storeTitle,
-            ...photoCloseOptions(photoHome, d.close),
-          })}
-        />
-        <Stack.Screen
-          name="photo-details"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/photo-store",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: itemDraftCopy(locale).detailsTitle,
-            ...photoCloseOptions(photoHome, d.close),
-          })}
-        />
-        <Stack.Screen
-          name="photo-review"
-          options={({ navigation }) => ({
-            ...detailHeaderOptions(
-              "/photo-details",
-              d.close,
-              navigation.canGoBack(),
-            ),
-            title: externalSubmissionCopy(locale).send,
-            ...photoCloseOptions(photoHome, d.close),
-          })}
-        />
+      <Stack.Protected guard={!mfaRequired} redirectTo={homeRoute}>
+        <Stack.Screen name="photo-draft" />
+        <Stack.Screen name="photo-store" />
+        <Stack.Screen name="photo-details" />
+        <Stack.Screen name="photo-review" />
       </Stack.Protected>
       <Stack.Protected
         guard={Boolean(session) && mfaRequired}

@@ -3,8 +3,6 @@ import type { Locale } from "./locale";
 const sv = {
   home: "Hem",
   title: "Låt dina fina saker leva vidare",
-  komisio: "Sälj via Komisio",
-  komisioHint: "Fota din vara och få ett erbjudande från oss.",
   store: "Sälj via en butik",
   storeHint: "Välj butik och lämna in på butikens villkor.",
   photoAlt: "En kvinna bedömer en grön klänning i en second hand-butik.",
@@ -21,8 +19,6 @@ const copies: Record<Locale, Copy> = {
   en: {
     home: "Home",
     title: "Give your favourite things a new life",
-    komisio: "Sell through Komisio",
-    komisioHint: "Photograph your item and get an offer from us.",
     store: "Sell through a store",
     storeHint: "Choose a store and consign on its terms.",
     photoAlt: "A woman assessing a green dress in a second-hand shop.",
@@ -36,8 +32,6 @@ const copies: Record<Locale, Copy> = {
   no: {
     home: "Hjem",
     title: "La de fine tingene dine leve videre",
-    komisio: "Selg via Komisio",
-    komisioHint: "Ta bilde av varen og få et tilbud fra oss.",
     store: "Selg via en butikk",
     storeHint: "Velg butikk og lever inn på butikkens vilkår.",
     photoAlt: "En kvinne vurderer en grønn kjole i en bruktbutikk.",
@@ -51,8 +45,6 @@ const copies: Record<Locale, Copy> = {
   da: {
     home: "Hjem",
     title: "Lad dine fine ting leve videre",
-    komisio: "Sælg via Komisio",
-    komisioHint: "Tag et billede af din vare, og få et tilbud fra os.",
     store: "Sælg via en butik",
     storeHint: "Vælg butik, og indlevér på butikkens vilkår.",
     photoAlt: "En kvinde vurderer en grøn kjole i en genbrugsbutik.",
@@ -66,8 +58,6 @@ const copies: Record<Locale, Copy> = {
   fi: {
     home: "Koti",
     title: "Anna laadukkaille tavaroillesi uusi elämä",
-    komisio: "Myy Komision kautta",
-    komisioHint: "Kuvaa tavarasi ja saa meiltä tarjous.",
     store: "Myy liikkeen kautta",
     storeHint: "Valitse liike ja jätä tavarat sen ehdoilla.",
     photoAlt: "Nainen arvioi vihreää mekkoa käytettyjen tavaroiden liikkeessä.",
@@ -81,8 +71,6 @@ const copies: Record<Locale, Copy> = {
   de: {
     home: "Start",
     title: "Gib deinen schönen Dingen ein neues Leben",
-    komisio: "Über Komisio verkaufen",
-    komisioHint: "Fotografiere deinen Artikel und erhalte ein Angebot von uns.",
     store: "Über ein Geschäft verkaufen",
     storeHint: "Wähle ein Geschäft und liefere zu dessen Bedingungen ein.",
     photoAlt:
@@ -98,8 +86,6 @@ const copies: Record<Locale, Copy> = {
   es: {
     home: "Inicio",
     title: "Dale una nueva vida a tus cosas favoritas",
-    komisio: "Vender con Komisio",
-    komisioHint: "Fotografía tu artículo y recibe nuestra oferta.",
     store: "Vender en una tienda",
     storeHint: "Elige una tienda y entrega según sus condiciones.",
     photoAlt:
@@ -115,8 +101,6 @@ const copies: Record<Locale, Copy> = {
   it: {
     home: "Home",
     title: "Dai una nuova vita alle tue cose più belle",
-    komisio: "Vendi con Komisio",
-    komisioHint: "Fotografa il tuo articolo e ricevi la nostra offerta.",
     store: "Vendi tramite un negozio",
     storeHint: "Scegli un negozio e consegna secondo le sue condizioni.",
     photoAlt: "Una donna valuta un abito verde in un negozio dell'usato.",

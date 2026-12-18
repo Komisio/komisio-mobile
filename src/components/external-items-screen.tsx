@@ -2,31 +2,24 @@ import { externalOfferCopy } from "@/lib/external-offer-copy";
 import { externalOfferApi } from "@/lib/external-offer-runtime";
 import type { ExternalOffer } from "@/lib/external-offer";
 import { useCallback, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { externalLifecycleCopy } from "@/lib/external-lifecycle-copy";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   Button,
   Choice,
-  Card,
   Loading,
   Message,
   Screen,
   StatusBadge,
-  uiStyles,
 } from "./ui";
 import { useSession } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { externalSubmissionCopy } from "@/lib/external-submission-copy";
-import {
-  externalRequestApi,
-  externalSubmission,
-} from "@/lib/external-submission-runtime";
+import { externalRequestApi } from "@/lib/external-submission-runtime";
 import type { ExternalRequestPage } from "@/lib/external-submission";
 import { hasCentralIdentity } from "@/lib/identity-gates";
 import { ItemListContextPicker } from "./item-list-context-picker";
-import { useItemDraft } from "@/lib/use-item-draft";
-import { PhotoCapacity } from "./photo-flow-ui";
 import { ExternalItemRow } from "./external-item-row";
 import { photoFlowCopy } from "@/lib/photo-flow-copy";
 import { sellerPush } from "@/lib/push-runtime";
@@ -42,7 +35,6 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
   }>();
   const owner = session?.user.id,
     verified = hasCentralIdentity(session?.user);
-  const { snapshot } = useItemDraft();
   const [offset, setOffset] = useState(0);
   const [group, setGroup] = useState<"active" | "history">("active");
   const [page, setPage] = useState<{
@@ -51,8 +43,7 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
     data: ExternalRequestPage;
     offers: ExternalOffer[] | null;
   } | null>(null);
-  const [pending, setPending] = useState(false),
-    [error, setError] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offerError, setOfferError] = useState(false);
   const leaving = useRef(false);
@@ -61,13 +52,10 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
     setPage(null);
     setError("");
     setOfferError(false);
-    setPending(false);
     if (owner && verified) {
-      void Promise.all([
-        externalRequestApi(owner).list(offset, group),
-        externalSubmission(owner).then((c) => c.load()),
-      ])
-        .then(async ([data, attempt]) => {
+      void externalRequestApi(owner)
+        .list(offset, group)
+        .then(async (data) => {
           if (request) {
             const selected = await externalRequestApi(owner).lookup(request);
             if (
@@ -83,9 +71,6 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
           }
           if (current) {
             setPage({ owner, group, data, offers: null });
-            setPending(
-              attempt?.state === "pending" || attempt?.state === "confirmed",
-            );
             if (data.requests.length)
               void sellerPush.requestInitialPermission(owner);
           }
@@ -199,30 +184,6 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
       {!data && !error ? <Loading /> : null}
       {data ? (
         <>
-          <PhotoCapacity count={data.activeCount} />
-          {pending ? (
-            <Card>
-              <Message>{t.pending}</Message>
-              <Button
-                label={t.resume}
-                onPress={() => router.push("/photo-review")}
-              />
-            </Card>
-          ) : null}
-          {snapshot?.photos.length ? (
-            <Button
-              label={t.continueDraft}
-              variant="secondary"
-              onPress={() => router.push("/photo-draft")}
-            />
-          ) : !pending ? (
-            <Button
-              label={t.newItem}
-              disabled={data.activeCount >= 30}
-              onPress={() => router.push("/photo-draft")}
-            />
-          ) : null}
-          {data.activeCount >= 30 ? <Message>{t.limit}</Message> : null}
           <View style={{ flexDirection: "row", gap: 8 }}>
             {(["active", "history"] as const).map((tab) => (
               <Choice
@@ -260,11 +221,6 @@ export function ExternalItemsScreen({ inTab = false }: { inTab?: boolean }) {
               offersLoaded={page?.offers !== null}
             />
           ))}
-          {data.requests.some((r) => r.status === "declined") ? (
-            <Text style={uiStyles.note}>
-              {photoFlowCopy(locale).capacityHint}
-            </Text>
-          ) : null}
           {offset > 0 ? (
             <Button
               label={t.previous}

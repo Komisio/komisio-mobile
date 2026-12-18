@@ -1,1 +1,1 @@
-export { PhotoReviewScreen as default } from "@/components/photo-review-screen";
+export { default } from "./(tabs)/home/sell";

@@ -33,8 +33,8 @@ test("sender validation keeps both names and normalizes a local phone without ve
 });
 
 test("sign-in resumes only a known photo step; a contact phone never authorizes intake", () => {
-  assert.equal(accountReturnPath("photo-details"), "/photo-details");
-  assert.equal(accountReturnPath("photo-review"), "/photo-review");
+  assert.equal(accountReturnPath("photo-details"), "/home");
+  assert.equal(accountReturnPath("photo-review"), "/home");
   assert.equal(accountReturnPath("external-items"), "/external-items");
   assert.equal(accountReturnPath("items"), "/(tabs)/items");
   for (const path of [

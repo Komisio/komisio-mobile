@@ -109,8 +109,17 @@ export async function readExternalStores(
 /** Read only the host-designated recipient; never fall back to a store search. */
 export async function readCentralRecipient(
   client: RpcClient,
+  purpose: "submission" | "fulfillment" = "submission",
 ): Promise<ExternalStore | null> {
-  const { data, error } = await client.rpc("public_central_app_recipient", {});
+  let result = await client.rpc(
+    purpose === "fulfillment"
+      ? "central_app_fulfillment_recipient"
+      : "public_central_app_recipient",
+    {},
+  );
+  if (purpose === "fulfillment" && result.error?.code === "PGRST202")
+    result = await client.rpc("public_central_app_recipient", {});
+  const { data, error } = result;
   if (error)
     throw new Error(
       error.code === "PGRST202"
