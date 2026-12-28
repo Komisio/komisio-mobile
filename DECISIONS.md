@@ -74,3 +74,5 @@
 - 2026-12-18: Retire central intake from the mobile app, including test requests, offers, shipping and the standalone balance. Preserve store selection, ordinary store items and payouts. Old links return home without changing store context.
 
 - 2026-12-28: #139 allows an operator to supply an optional build-time palette, fonts and artwork. Keep system typography and the bundled appearance by default. Never fetch appearance data at runtime.
+
+- 2026-12-28: #141 preserves the signed iOS pilot features with the optional operator appearance. Keep the scan profile on version 2.0.5, retain the production profile and remote build counter, and leave later intake changes out.

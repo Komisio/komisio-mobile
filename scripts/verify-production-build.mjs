@@ -38,13 +38,14 @@ if (env.EAS_BUILD_PROFILE === "android-play-internal") {
       "screenshots must remain an internal simulator build without version increments.",
     );
   }
-} else if (env.EAS_BUILD_PROFILE !== "production") {
+} else if (env.EAS_BUILD_PROFILE !== "production" && env.EAS_BUILD_PROFILE !== "scan") {
   fail("unknown release build profile.");
 }
 if (env.EAS_BUILD_PROFILE !== "android-play-internal" &&
     env.EAS_BUILD_PLATFORM && env.EAS_BUILD_PLATFORM !== "ios") {
   fail("Android must use the internal Play build profile.");
 }
+if ((env.EAS_BUILD_PROFILE === "scan") !== (env.EXPO_PUBLIC_KOMISIO_SCAN === "1")) fail("Scan is limited to the iOS pilot profile.");
 if (env.EXPO_NO_DOTENV !== "1") {
   fail("EXPO_NO_DOTENV must be 1 to exclude local environment overrides.");
 }

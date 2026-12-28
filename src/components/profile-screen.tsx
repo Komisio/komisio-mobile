@@ -1,3 +1,5 @@
+import { StoreToolsEntry } from "./store-tools-entry";
+import { ScanEntry } from "./scan-entry";
 import { useState } from "react";
 import { Image, type ImageSource } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
@@ -85,6 +87,9 @@ export function ProfileScreen() {
           ) : null}
         </Card>
       )}
+      {session && hasVerifiedEmail(session.user) ? (
+        <StoreToolsEntry key={session.user.id} owner={session.user.id} />
+      ) : null}
       <Card>
         {store ? (
           <>
@@ -137,6 +142,13 @@ export function ProfileScreen() {
             onPress={() => router.push("/agreement")}
           />
         </View>
+      ) : null}
+      {session && !busy ? (
+        <ScanEntry
+          key={session.user.id}
+          owner={session.user.id}
+          selected={store}
+        />
       ) : null}
       <PrivacyLink />
       {session ? (

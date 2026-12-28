@@ -46,6 +46,7 @@ example
 .env
 .env.*
 private/
+supabase/.temp/
 artifacts/
 credentials.json
 google-services*.json
