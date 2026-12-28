@@ -5,6 +5,11 @@
     "requireCommit": true
   },
   "build": {
+    "scan": {
+      "extends": "production",
+      "env": { "EXPO_PUBLIC_KOMISIO_SCAN": "1" },
+      "ios": { "image": "macos-tahoe-26.6-xcode-27.1" }
+    },
     "android-play-internal": {
       "extends": "production",
       "android": { "buildType": "app-bundle" }

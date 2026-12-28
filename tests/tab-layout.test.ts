@@ -397,7 +397,8 @@ test("legacy photo links can redirect home while preserving login, MFA and selle
   };
   assert.deepEqual(routes(), ["mfa"]);
   state = { ...state, mfaRequired: false };
-  assert.equal(routes().length, 24);
+  assert.equal(routes().length, 25);
+  assert.ok(routes().includes("store-tools"));
   assert.ok(routes().includes("external-item/[request]"));
   assert.ok(routes().includes("account-deletion"));
   assert.ok(routes().includes("(tabs)"));
@@ -406,6 +407,7 @@ test("legacy photo links can redirect home while preserving login, MFA and selle
   assert.ok(routes().includes("store"));
   assert.ok(routes().includes("(tabs)"));
   assert.ok(!routes().includes("bank-account"));
+  assert.ok(routes().includes("store-tools"));
   state = {
     ...state,
     session: {

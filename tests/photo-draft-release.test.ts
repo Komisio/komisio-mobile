@@ -10,7 +10,7 @@ const cli = join(
   "bin/expo-modules-autolinking.js",
 );
 
-test("native builds omit intake camera, photo and microphone permissions", () => {
+test("store search has camera access without microphone or broad library access", () => {
   const result = spawnSync(
     process.execPath,
     [
@@ -29,16 +29,20 @@ test("native builds omit intake camera, photo and microphone permissions", () =>
   assert.equal(result.status, 0, result.stderr);
   const config = JSON.parse(result.stdout);
   const mods = config._internal.modResults;
-  for (const name of [
-    "NSCameraUsageDescription",
-    "NSPhotoLibraryUsageDescription",
-  ])
-    assert.equal(mods.ios.infoPlist[name], undefined, name);
+  assert.match(mods.ios.infoPlist.NSCameraUsageDescription, /bild|lager/i);
+  assert.equal(mods.ios.infoPlist.NSPhotoLibraryUsageDescription, undefined);
   assert.equal(mods.ios.infoPlist.NSMicrophoneUsageDescription, undefined);
   const permissions = mods.android.manifest.manifest["uses-permission"].map(
     (p: any) => p.$,
   );
-  for (const permission of ["CAMERA", "RECORD_AUDIO", "READ_MEDIA_IMAGES"]) {
+  assert.ok(
+    permissions.some(
+      (p: any) =>
+        p["android:name"] === "android.permission.CAMERA" &&
+        p["tools:node"] !== "remove",
+    ),
+  );
+  for (const permission of ["RECORD_AUDIO", "READ_MEDIA_IMAGES"]) {
     assert.ok(
       !permissions.some(
         (p: any) =>
@@ -50,7 +54,7 @@ test("native builds omit intake camera, photo and microphone permissions", () =>
 });
 
 for (const platform of ["apple", "android"]) {
-  test(`native ${platform} resolution keeps store modules and removes photo capture`, () => {
+  test(`native ${platform} resolution keeps store modules and admin image search`, () => {
     const result = spawnSync(
       process.execPath,
       [cli, "resolve", "--platform", platform, "--json"],
@@ -70,13 +74,9 @@ for (const platform of ["apple", "android"]) {
       "expo-secure-store",
       "expo-image",
       "expo-localization",
-    ])
-      assert.ok(modules.includes(retained), retained);
-    for (const removed of [
-      "expo-camera",
       "expo-image-picker",
       "expo-image-manipulator",
     ])
-      assert.ok(!modules.includes(removed), removed);
+      assert.ok(modules.includes(retained), retained);
   });
 }

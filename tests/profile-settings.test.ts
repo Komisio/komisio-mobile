@@ -99,6 +99,8 @@ test("profile exposes one store action, language detail, financial links and log
         needsIdentity: "Complete sign-in",
       }),
     },
+    "./store-tools-entry": { StoreToolsEntry: () => null },
+    "./scan-entry": { ScanEntry: () => null },
     "./login-options": { LoginOptions: "LoginOptions" },
     "./central-shipping-address": {
       CentralShippingAddress: "CentralShippingAddress",

@@ -114,6 +114,21 @@ function Routes() {
           }
         />
       </Stack.Protected>
+      <Stack.Protected
+        guard={signedIn && hasVerifiedEmail(session?.user)}
+        redirectTo={homeRoute}
+      >
+        <Stack.Screen
+          name="store-tools"
+          options={({ navigation }) =>
+            detailHeaderOptions(
+              "/(tabs)/profile",
+              d.close,
+              navigation.canGoBack(),
+            )
+          }
+        />
+      </Stack.Protected>
       <Stack.Protected guard={signedIn} redirectTo={homeRoute}>
         <Stack.Screen name="central-money" />
         <Stack.Screen name="external-item/[request]" />
