@@ -13,9 +13,9 @@ import {
   type TextInputProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, uiStyles } from "./theme";
+import { appearance, colors, uiStyles } from "./theme";
 import { Brand } from "./brand";
-export { colors, uiStyles } from "./theme";
+export { appearance, colors, uiStyles } from "./theme";
 
 function useControlFocus() {
   const [focused, setFocused] = useState(false);
@@ -127,6 +127,7 @@ export function ItemCard({
         tone === "soft" && styles.softItem,
         compact && styles.compactItem,
         dense && styles.denseItem,
+        appearance && tone === "default" && styles.listItem,
         focused && styles.focused,
         pressed && styles.pressed,
       ]}
@@ -412,7 +413,7 @@ export function Button({
     >
       {busy ? (
         <ActivityIndicator
-          color={variant === "primary" ? "#fff" : colors.brand}
+          color={variant === "primary" ? colors.onBrand : colors.brand}
         />
       ) : (
         <Text
@@ -457,7 +458,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: appearance ? 6 : 24,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.accent,
@@ -465,7 +466,7 @@ const styles = StyleSheet.create({
   navigationArrow: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: appearance ? 6 : 16,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
@@ -476,14 +477,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     lineHeight: 21,
-    fontWeight: "600",
+    ...(appearance
+      ? { fontFamily: "OperatorSemibold" }
+      : { fontWeight: "600" as const }),
     color: colors.text,
   },
   input: {
+    ...(appearance && { fontFamily: "OperatorRegular" }),
     minHeight: 48,
     borderWidth: 1,
     borderColor: colors.control,
-    borderRadius: 14,
+    borderRadius: appearance ? 6 : 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -492,7 +496,7 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: 52,
-    borderRadius: 14,
+    borderRadius: appearance ? 6 : 14,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 16,
@@ -513,10 +517,12 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   buttonText: {
-    color: "#fff",
+    color: appearance ? colors.onBrand : "#fff",
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: "600",
+    ...(appearance
+      ? { fontFamily: "OperatorSemibold" }
+      : { fontWeight: "600" as const }),
     textAlign: "center",
   },
   secondaryText: { color: colors.brand },
@@ -543,9 +549,16 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 16,
   },
+  listItem: {
+    borderRadius: 0,
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    paddingHorizontal: 0,
+    paddingVertical: 12,
+  },
   itemBody: { flex: 1, minWidth: 0, gap: 4 },
   softItem: { backgroundColor: colors.softAccent },
-  media: { width: 88, borderRadius: 10, overflow: "hidden" },
+  media: { width: 88, borderRadius: appearance ? 6 : 10, overflow: "hidden" },
   compactItem: { padding: 12, gap: 12, minHeight: 76 },
   compactMedia: { width: 72 },
   denseItem: { padding: 10, gap: 10, minHeight: 84, alignItems: "center" },
@@ -556,13 +569,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: appearance ? 4 : 12,
   },
   badgeText: {
     color: colors.brand,
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: "500",
+    ...(appearance
+      ? { fontFamily: "OperatorSemibold" }
+      : { fontWeight: "500" as const }),
   },
   attention: { backgroundColor: colors.warningSurface },
   neutralBadge: { backgroundColor: colors.neutralSurface },
@@ -572,7 +587,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 24,
+    borderRadius: appearance ? 6 : 24,
     borderWidth: 1,
     borderColor: colors.control,
     backgroundColor: colors.surface,
@@ -580,7 +595,7 @@ const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.brand, borderColor: colors.brand },
   choiceRow: {
-    borderRadius: 16,
+    borderRadius: appearance ? 6 : 16,
     minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
@@ -589,6 +604,13 @@ const styles = StyleSheet.create({
   },
   selectedMark: { color: colors.onBrand, fontSize: 20 },
   choiceRowText: { flex: 1, minWidth: 0 },
-  chipText: { fontSize: 15, lineHeight: 23, color: colors.text },
-  chipSelectedText: { color: colors.surface, fontWeight: "600" },
+  chipText: {
+    ...(appearance && { fontFamily: "OperatorSemibold" }),
+    fontSize: 15,
+    lineHeight: 23,
+    color: colors.text,
+  },
+  chipSelectedText: appearance
+    ? { color: colors.onBrand }
+    : { color: colors.surface, fontWeight: "600" },
 });

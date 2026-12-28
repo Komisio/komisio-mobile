@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 import { useI18n } from "@/lib/i18n";
 import { formatPrice } from "@/lib/catalogue";
-import { colors, IconButton, uiStyles } from "./ui";
+import { appearance, colors, IconButton, uiStyles } from "./ui";
 import { InfoIcon } from "./brand";
 import { DetailSheet } from "./detail-sheet";
 
@@ -21,8 +21,10 @@ export function BalanceCard({
     <>
       <View style={styles.card}>
         <Image
-          source={require("../../assets/brand/tag-silhouette.svg")}
-          style={styles.tag}
+          source={
+            appearance?.mark ?? require("../../assets/brand/tag-silhouette.svg")
+          }
+          style={appearance ? styles.mark : styles.tag}
           accessible={false}
           pointerEvents="none"
         />
@@ -61,11 +63,19 @@ export function BalanceCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.brand,
-    borderRadius: 24,
+    borderRadius: appearance ? 7 : 24,
     borderCurve: "continuous",
     padding: 16,
     overflow: "hidden",
-    boxShadow: "0px 4px 12px rgba(20, 62, 52, 0.10)",
+    boxShadow: appearance ? undefined : "0px 4px 12px rgba(20, 62, 52, 0.10)",
+  },
+  mark: {
+    position: "absolute",
+    width: 170,
+    height: 170,
+    right: -25,
+    top: -10,
+    opacity: 0.1,
   },
   tag: {
     position: "absolute",
@@ -82,7 +92,9 @@ const styles = StyleSheet.create({
     color: colors.onBrand,
     fontSize: 36,
     lineHeight: 44,
-    fontWeight: "700",
+    ...(appearance
+      ? { fontFamily: "OperatorBold" }
+      : { fontWeight: "700" as const }),
     marginBottom: 16,
   },
   details: {

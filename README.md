@@ -378,3 +378,33 @@ Successful JS exports do not establish APNs/FCM credentials or native delivery.
 
 Not decided yet. Until a licence is added, no rights are granted beyond
 viewing the code.
+
+## Optional appearance package
+
+A standard build uses the included icons, artwork, palette and system fonts.
+It does not check for a theme on the network. To opt in, set
+`KOMISIO_APPEARANCE` when evaluating Expo config and building with Metro.
+Use an absolute local file path or a trusted public HTTPS URL with a fragment
+containing the file's full SHA-256 digest (64 lowercase hex characters).
+Credentials and redirects are rejected. Only use assets licensed for distribution.
+For remote builds, supply the pinned URL in both local and worker environments.
+Keep generated files out of source control and build uploads. No runtime
+connection is needed for artwork or type.
+
+Provide a UTF-8 JSON object with `version: 1`, `target: "mobile"`, `palette`
+and `files`. The package limit is 8 MiB. Use the complete set of roles from
+`defaultColors` in `src/components/theme.ts`, each a six-digit `#RRGGBB` color.
+Use standard base64 values for the following file keys.
+
+- Supply `icon.png` (opaque, 1024 px square), Android `foreground.png` and
+  `monochrome.png`, `splash.png` and `favicon.png`. The adaptive icon uses
+  the brand color behind the foreground image.
+- Include `wordmark.svg`, a compact `mark.svg` and a decorative `welcome.webp`.
+- Provide four static font faces named `OperatorRegular.ttf`, `OperatorSemibold.ttf`,
+  `OperatorBold.ttf`, `OperatorDisplay.ttf` and their two font license files
+  `body-OFL.txt` and `display-OFL.txt`.
+
+Restart Metro after changing this setting. Check contrast, font scaling and
+translated labels. Test the launcher icons and splash on Android and iOS before
+shipping. To restore the original appearance unset the variable and rebuild.
+Changing native icons or the splash requires a new binary.

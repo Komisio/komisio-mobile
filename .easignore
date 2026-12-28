@@ -55,3 +55,6 @@ artifacts/
 google-services*.json
 *firebase-adminsdk*.json
 komisio-push-*.json
+
+# Generated from an optional operator package
+/assets/operator-theme/

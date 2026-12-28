@@ -1,7 +1,7 @@
 import { router, type Href } from "expo-router";
 import { Image } from "expo-image";
 import { Pressable, StyleSheet } from "react-native";
-import { colors } from "./theme";
+import { appearance, colors } from "./theme";
 
 export function detailHeaderOptions(
   fallback: Href,
@@ -35,6 +35,7 @@ export function detailHeaderOptions(
             >
               <Image
                 source={require("../../assets/icons/back.svg")}
+                tintColor={appearance ? colors.brand : undefined}
                 style={{ width: 24, height: 24 }}
                 accessible={false}
               />

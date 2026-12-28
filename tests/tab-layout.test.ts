@@ -236,6 +236,7 @@ test("all detail routes configure back navigation with their own fallback", () =
   const layout = compile("../src/app/_layout.tsx", {
     "@/lib/identity-gates": { hasVerifiedEmail },
     "@/components/push-bridge": { PushBridge: "PushBridge" },
+    "expo-font": { useFonts: () => [true, null] },
     "expo-status-bar": { StatusBar: "StatusBar" },
     "expo-router": {
       Stack: Object.assign(() => null, { Screen: "Route", Protected: "Guard" }),
@@ -322,6 +323,7 @@ test("legacy photo links can redirect home while preserving login, MFA and selle
   const layout = compile("../src/app/_layout.tsx", {
     "@/lib/identity-gates": { hasVerifiedEmail },
     "@/components/push-bridge": { PushBridge: "PushBridge" },
+    "expo-font": { useFonts: () => [true, null] },
     "expo-status-bar": { StatusBar: "StatusBar" },
     "expo-router": {
       Stack: Object.assign(() => null, { Screen: "Route", Protected: "Guard" }),

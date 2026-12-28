@@ -19,6 +19,7 @@ import { DetailSheet } from "./detail-sheet";
 import { ItemListContextPicker } from "./item-list-context-picker";
 import { StoreSubmissionNotice } from "./store-submission-notice";
 import {
+  appearance,
   Button,
   colors,
   uiStyles,
@@ -299,7 +300,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   message: { ...uiStyles.content },
-  list: { ...uiStyles.content, gap: 12 },
+  list: { ...uiStyles.content, gap: appearance ? 0 : 12 },
   resultRow: {
     flexDirection: "row",
     flexWrap: "wrap",

@@ -1,8 +1,18 @@
 import { Image } from "expo-image";
 import { StyleSheet, Text, View, type ColorValue } from "react-native";
-import { colors } from "./theme";
+import { appearance, colors } from "./theme";
 
 export function Brand() {
+  if (appearance)
+    return (
+      <Image
+        source={appearance.wordmark}
+        style={{ width: 148, height: 36 }}
+        contentFit="contain"
+        accessible
+        accessibilityLabel="Komisio"
+      />
+    );
   return (
     <View accessible accessibilityLabel="Komisio" style={styles.brand}>
       <Image
@@ -28,6 +38,7 @@ export function InfoIcon() {
   return (
     <Image
       source={require("../../assets/icons/info.svg")}
+      tintColor={appearance ? colors.text : undefined}
       style={{ width: 24, height: 24 }}
       accessible={false}
     />
@@ -61,7 +72,7 @@ const styles = StyleSheet.create({
   tabIcon: {
     width: 44,
     height: 28,
-    borderRadius: 14,
+    borderRadius: appearance ? 5 : 14,
     alignItems: "center",
     justifyContent: "center",
   },
