@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Text, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "@/lib/i18n";
-import { colors } from "@/components/ui";
+import { appearance, colors } from "@/components/ui";
 import { TabIcon } from "@/components/brand";
 import { useSession } from "@/lib/session";
 import { hasVerifiedEmail } from "@/lib/identity-gates";
@@ -37,7 +37,7 @@ export default function TabsLayout() {
         // Start with one line; grow only when the measured labels wrap.
         // The navigator applies the bottom inset as padding within this height.
         tabBarStyle: {
-          backgroundColor: colors.softAccent,
+          backgroundColor: appearance ? colors.surface : colors.softAccent,
           borderTopColor: colors.line,
           // 28pt icon slot + 5pt item padding on each side + a hairline.
           height: 39 + labelHeight + bottom,
@@ -59,7 +59,9 @@ export default function TabsLayout() {
               color,
               fontSize: 11,
               lineHeight: 14,
-              fontWeight: "600",
+              ...(appearance
+                ? { fontFamily: "OperatorSemibold" }
+                : { fontWeight: "600" as const }),
               textAlign: "center",
               alignSelf: "stretch",
               // Recover some of the item's horizontal padding for full labels.

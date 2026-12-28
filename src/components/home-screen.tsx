@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { homeCopy } from "@/lib/home-copy";
 import { accountAuthCopy } from "@/lib/account-auth-copy";
 import { useSession } from "@/lib/session";
-import { Button, ItemCard, Screen, uiStyles } from "./ui";
+import { appearance, Button, colors, ItemCard, Screen, uiStyles } from "./ui";
 
 export function HomeScreen() {
   const { locale } = useI18n();
@@ -15,13 +15,19 @@ export function HomeScreen() {
   return (
     <Screen brand bottomSafeArea={false}>
       <Image
-        source={require("../../assets/photos/home-dress.png")}
-        accessibilityLabel={t.photoAlt}
-        style={styles.hero}
-        contentFit="cover"
-        contentPosition={{ top: "30%", left: "50%" }}
+        source={
+          appearance?.welcome ?? require("../../assets/photos/home-dress.png")
+        }
+        accessible={appearance ? false : undefined}
+        accessibilityLabel={appearance ? undefined : t.photoAlt}
+        style={appearance ? styles.artwork : styles.hero}
+        contentFit={appearance ? "contain" : "cover"}
+        contentPosition={appearance ? "center" : { top: "30%", left: "50%" }}
       />
-      <Text accessibilityRole="header" style={uiStyles.title}>
+      <Text
+        accessibilityRole="header"
+        style={[uiStyles.title, appearance && styles.headline]}
+      >
         {t.title}
       </Text>
       <ItemCard
@@ -29,6 +35,13 @@ export function HomeScreen() {
           destinationStore ? `${t.store} · ${destinationStore.name}` : t.store
         }
         tone="soft"
+        trailing={
+          appearance ? (
+            <Text accessible={false} aria-hidden style={styles.arrow}>
+              →
+            </Text>
+          ) : undefined
+        }
         onPress={() => {
           if (!destinationStore) return router.push("/home/stores");
           if (!store) chooseStore(destinationStore);
@@ -51,5 +64,20 @@ export function HomeScreen() {
   );
 }
 const styles = StyleSheet.create({
+  headline: { maxWidth: 306 },
+  arrow: {
+    fontFamily: "OperatorSemibold",
+    color: colors.brand,
+    fontSize: 24,
+    lineHeight: 34,
+    alignSelf: "center",
+  },
+  artwork: {
+    width: "100%",
+    aspectRatio: 1.45,
+    maxHeight: 300,
+    borderRadius: 7,
+    backgroundColor: colors.softAccent,
+  },
   hero: { width: "100%", aspectRatio: 1.65, borderRadius: 20 },
 });

@@ -38,6 +38,7 @@ test("the store card opens the named store, restores it from central, or opens t
     "@/lib/account-auth-copy": { accountAuthCopy: () => ({}) },
     "../../assets/photos/home-dress.png": "image",
     "./ui": {
+      colors: {},
       Button: "Button",
       ItemCard: "ItemCard",
       Screen: "Screen",
@@ -45,9 +46,11 @@ test("the store card opens the named store, restores it from central, or opens t
     },
   });
   const card = () => {
-    const cards = home.HomeScreen().props.children.filter(
-      (child: { type?: string } | null) => child?.type === "ItemCard",
-    );
+    const cards = home
+      .HomeScreen()
+      .props.children.filter(
+        (child: { type?: string } | null) => child?.type === "ItemCard",
+      );
     assert.equal(cards.length, 1);
     return cards[0];
   };

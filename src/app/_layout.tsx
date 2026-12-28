@@ -1,9 +1,10 @@
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider, useSession } from "@/lib/session";
-import { Button, Loading, Message, Screen } from "@/components/ui";
+import { appearance, Button, Loading, Message, Screen } from "@/components/ui";
 import { detailHeaderOptions } from "@/components/detail-navigation";
 import { PushBridge } from "@/components/push-bridge";
 import { hasVerifiedEmail } from "@/lib/identity-gates";
@@ -168,6 +169,8 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts(appearance?.fonts ?? {});
+  if (appearance && !loaded && !error) return null;
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />

@@ -7,6 +7,7 @@ import { readSellerOverview } from "@/lib/seller-overview-api";
 import { formatPrice } from "@/lib/catalogue";
 import { formatItemDate } from "@/lib/seller-items";
 import {
+  appearance,
   Button,
   colors,
   uiStyles,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 16,
     padding: 16,
-    borderRadius: 20,
+    borderRadius: appearance ? 7 : 20,
     borderCurve: "continuous",
     backgroundColor: colors.brand,
   },
@@ -186,5 +187,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   description: { flex: 1, flexBasis: 140, gap: 4 },
-  price: { maxWidth: "100%", gap: 4 },
+  price: {
+    ...(appearance && { alignItems: "flex-end" as const }),
+    maxWidth: "100%",
+    gap: 4,
+  },
 });

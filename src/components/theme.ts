@@ -1,7 +1,9 @@
 import { StyleSheet } from "react-native";
 
-// Shared with the portal's forest/paper identity; system type follows device settings.
-export const colors = {
+import { appearance } from "./appearance";
+
+export { appearance };
+export const defaultColors = {
   brand: "#143e34",
   onBrand: "#ffffff",
   onBrandMuted: "#dbe8dc",
@@ -23,71 +25,87 @@ export const colors = {
   infoSurface: "#edf2f7",
 };
 
+export const colors = appearance?.palette ?? defaultColors;
+
+// Font files are separate static faces on Android and iOS. Avoid synthesizing
+// a second weight on top of a named face.
+const semibold = appearance
+  ? { fontFamily: "OperatorSemibold" }
+  : { fontWeight: "600" as const };
+const regular = appearance ? { fontFamily: "OperatorRegular" } : {};
+
 export const uiStyles = StyleSheet.create({
   content: {
     width: "100%",
     maxWidth: 680,
     alignSelf: "center",
-    padding: 16,
+    padding: appearance ? 20 : 16,
     gap: 16,
   },
   title: {
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: "700",
+    ...(appearance
+      ? {
+          fontFamily: "OperatorDisplay",
+          fontSize: 34,
+          lineHeight: 40,
+          letterSpacing: -1,
+        }
+      : { fontSize: 26, lineHeight: 34, fontWeight: "700" as const }),
     color: colors.text,
   },
   heading: {
     fontSize: 21,
     lineHeight: 28,
-    fontWeight: "600",
+    ...(appearance
+      ? { fontFamily: "OperatorDisplay", letterSpacing: -0.4 }
+      : semibold),
     color: colors.text,
   },
-  body: { fontSize: 16, lineHeight: 24, color: colors.text },
-  note: { fontSize: 14, lineHeight: 21, color: colors.muted },
+  body: { ...regular, fontSize: 16, lineHeight: 24, color: colors.text },
+  note: { ...regular, fontSize: 14, lineHeight: 21, color: colors.muted },
   label: {
     fontSize: 14,
     lineHeight: 21,
-    fontWeight: "600",
+    ...semibold,
     color: colors.text,
   },
   rowTitle: {
     fontSize: 17,
     lineHeight: 25,
-    fontWeight: "600",
+    ...semibold,
     color: colors.text,
   },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   amount: {
     fontSize: 22,
     lineHeight: 30,
-    fontWeight: "600",
+    ...semibold,
     fontVariant: ["tabular-nums"],
     color: colors.brand,
   },
   itemName: {
     fontSize: 17,
     lineHeight: 23,
-    fontWeight: "600",
+    ...semibold,
     color: colors.text,
   },
   itemPrice: {
     fontSize: 18,
     lineHeight: 24,
-    fontWeight: "600",
+    ...semibold,
     fontVariant: ["tabular-nums"],
     color: colors.brand,
   },
   surface: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
+    borderRadius: appearance ? 7 : 20,
     borderCurve: "continuous",
     borderWidth: 1,
     borderColor: colors.line,
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 20,
+    borderRadius: appearance ? 7 : 20,
     borderCurve: "continuous",
     borderWidth: 1,
     borderColor: colors.line,

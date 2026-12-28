@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text } from "react-native";
 import { Image } from "expo-image";
 import { useFonts } from "expo-font";
+import { colors } from "./theme";
 
 export function GoogleAccountButton({
   label,
@@ -63,6 +64,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   font: { fontFamily: "GoogleSansMedium" },
-  focused: { borderColor: "#143e34", borderWidth: 2 },
+  focused: { borderColor: colors.brand, borderWidth: 2 },
   dimmed: { opacity: 0.5 },
 });
