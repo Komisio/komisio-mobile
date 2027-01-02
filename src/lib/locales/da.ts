@@ -348,6 +348,8 @@ export default {
       "Første gang? Aktivér kontoen via linket i e-mailen fra butikken, og vælg en adgangskode. Log derefter ind her.",
   },
   mfa: {
+    device: "Enhed",
+    changed: "Dine bekræftelsesmuligheder er ændret. Tjek enheden, og prøv igen.",
     title: "Totrinsbekræftelse",
     intro: "Indtast den sekscifrede kode fra din godkendelsesapp.",
     code: "Kode",

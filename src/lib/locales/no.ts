@@ -349,6 +349,8 @@ export default {
       "Første gang? Aktiver kontoen via lenken i e-posten fra butikken og velg et passord. Logg deretter inn her.",
   },
   mfa: {
+    device: "Enhet",
+    changed: "Bekreftelsesalternativene dine er endret. Sjekk enheten og prøv igjen.",
     title: "Totrinnsverifisering",
     intro: "Oppgi den sekssifrede koden fra autentiseringsappen din.",
     code: "Kode",

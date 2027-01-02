@@ -352,6 +352,8 @@ export default {
       "¿Es tu primera vez? Activa la cuenta con el enlace del correo de la tienda y elige una contraseña. Después inicia sesión aquí.",
   },
   mfa: {
+    device: "Dispositivo",
+    changed: "Han cambiado las opciones de verificación. Comprueba el dispositivo e inténtalo de nuevo.",
     title: "Verificación en dos pasos",
     intro: "Introduce el código de seis dígitos de tu app de autenticación.",
     code: "Código",

@@ -49,6 +49,8 @@ export const sv = {
       "Första gången? Aktivera kontot via länken i mejlet från butiken och välj ett lösenord. Logga sedan in här.",
   },
   mfa: {
+    device: "Enhet",
+    changed: "Dina verifieringsalternativ har ändrats. Kontrollera enheten och försök igen.",
     title: "Tvåstegsverifiering",
     intro: "Ange den sexsiffriga koden från din autentiseringsapp.",
     code: "Kod",
@@ -123,6 +125,8 @@ export const en: Dictionary = {
       "First time? Activate the account with the link in the email from the store and choose a password. Then log in here.",
   },
   mfa: {
+    device: "Device",
+    changed: "Your verification options have changed. Check the device and try again.",
     title: "Two-step verification",
     intro: "Enter the six-digit code from your authenticator app.",
     code: "Code",

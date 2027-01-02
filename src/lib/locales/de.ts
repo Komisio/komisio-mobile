@@ -359,6 +359,8 @@ export default {
       "Zum ersten Mal hier? Aktiviere dein Konto über den Link in der E-Mail des Geschäfts und wähle ein Passwort. Melde dich dann hier an.",
   },
   mfa: {
+    device: "Gerät",
+    changed: "Deine Anmeldeoptionen haben sich geändert. Prüfe das Gerät und versuche es erneut.",
     title: "Zwei-Faktor-Authentifizierung",
     intro: "Gib den sechsstelligen Code aus deiner Authentifizierungs-App ein.",
     code: "Code",

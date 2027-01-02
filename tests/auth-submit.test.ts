@@ -10,7 +10,27 @@ const { transformSync } = require("@babel/core");
 
 // Exercise the actual compiled screen handlers with controlled auth promises.
 // Native rendering and Supabase session routing are outside this test.
-function screen(name: "login" | "mfa") {
+function screen(name: "login" | "mfa", ids = ["synthetic"]) {
+  const account = (id: string, devices: string[]) => ({
+    id,
+    factors: [
+      ...devices.map((key) => ({
+        id: key,
+        factor_type: "totp",
+        status: "verified",
+        created_at: key,
+      })),
+      { id: "pending", factor_type: "totp", status: "unverified" },
+      { id: "other", factor_type: "phone", status: "verified" },
+    ],
+  });
+  const sessionUser = account("current", ids);
+  let current = sessionUser;
+  let offline = false;
+  let cancelled = 0;
+  let lastDevice = "";
+  let refreshed = 0;
+  let accept = false;
   const values: unknown[] = [];
   let cursor = 0;
   let finish: (() => void) | undefined;
@@ -32,6 +52,7 @@ function screen(name: "login" | "mfa") {
     "@/lib/account-return-path": { accountReturnPath },
     "@/lib/identity-gates": { hasVerifiedEmail: () => false },
     react: {
+      useEffect() {},
       useState(initial: unknown) {
         const index = cursor++;
         if (!(index in values)) values[index] = initial;
@@ -57,7 +78,10 @@ function screen(name: "login" | "mfa") {
       ExternalPageButton: "ExternalPageButton",
     },
     "@/components/ui": Object.fromEntries(
-      ["Button", "Card", "Field", "Message", "Screen"].map((key) => [key, key]),
+      ["Button", "Card", "Choice", "Field", "Message", "Screen"].map((key) => [
+        key,
+        key,
+      ]),
     ),
     "@/lib/i18n": {
       useI18n: () => ({
@@ -70,7 +94,14 @@ function screen(name: "login" | "mfa") {
             offline: "offline",
             failed: "failed",
           },
-          mfa: { code: "code", submit: "verify", failed: "failed" },
+          mfa: {
+            code: "code",
+            submit: "verify",
+            failed: "failed",
+            device: "device",
+            cancel: "cancel",
+            changed: "changed",
+          },
         },
       }),
     },
@@ -78,7 +109,14 @@ function screen(name: "login" | "mfa") {
     "@/lib/session": {
       useSession: () => ({
         store: { name: "Synthetic store" },
-        refreshAssurance: async () => {},
+        session: name === "mfa" ? { user: sessionUser } : null,
+        signOut: async () => {
+          cancelled++;
+          if (offline) throw new Error("offline");
+        },
+        refreshAssurance: async () => {
+          refreshed++;
+        },
       }),
     },
     "@/lib/supabase": {
@@ -88,15 +126,16 @@ function screen(name: "login" | "mfa") {
             await request();
             throw new Error("offline");
           },
+          getUser: async () => {
+            await request();
+            if (offline) throw new Error("offline");
+            return { data: { user: current } };
+          },
           mfa: {
-            listFactors: async () => {
-              await request();
-              return {
-                data: { totp: [{ id: "synthetic", status: "verified" }] },
-              };
-            },
-            challengeAndVerify: async () => {
+            challengeAndVerify: async ({ factorId }: { factorId: string }) => {
               challenges++;
+              lastDevice = factorId;
+              if (accept) return { error: null };
               return { error: { code: "invalid" } };
             },
           },
@@ -141,7 +180,8 @@ function screen(name: "login" | "mfa") {
         visit(node.props.children);
       }
     };
-    visit(exports.default!());
+    const root = exports.default!() as any;
+    visit(name === "mfa" ? root.type(root.props) : root);
     if (name === "login") {
       assert.equal(
         elements.filter((el) => el.type === "PrivacyLink").length,
@@ -162,6 +202,9 @@ function screen(name: "login" | "mfa") {
       return match.props;
     };
     return {
+      count: () => elements.filter((el) => el.type === "Choice").length,
+      choice: (n: number) => find("Choice", "device " + n),
+      cancel: () => find("Button", "cancel"),
       field: (label: string) => find("Field", label),
       button: () => find("Button", name === "login" ? "login" : "verify"),
     };
@@ -170,6 +213,18 @@ function screen(name: "login" | "mfa") {
     render,
     attempts: () => attempts,
     challenges: () => challenges,
+    update: (ids: string[], id = "current") => {
+      current = account(id, ids);
+    },
+    offline: (value: boolean) => {
+      offline = value;
+    },
+    accept: () => {
+      accept = true;
+    },
+    refreshed: () => refreshed,
+    cancelled: () => cancelled,
+    device: () => lastDevice,
     finish: () => finish!(),
   };
 }
@@ -216,3 +271,75 @@ for (const name of ["login", "mfa"] as const) {
     assert.equal(s.render().button().busy, false);
   });
 }
+
+test("mfa: select a verified backup and retry offline without changing accounts", async () => {
+  const s = screen("mfa", ["b", "a"]);
+  assert.equal(s.render().count(), 2);
+  assert.equal(s.render().choice(1).selected, true);
+  s.render().field("code").onChangeText("123");
+  s.render().choice(2).onPress();
+  assert.equal(s.render().field("code").value, "");
+  assert.equal(s.render().choice(2).selected, true);
+  s.render().field("code").onChangeText("123456");
+  s.offline(true);
+  const first = s.render().button().onPress();
+  s.finish();
+  await first;
+  assert.equal(s.challenges(), 0);
+  assert.equal(s.render().choice(2).selected, true);
+  s.offline(false);
+  s.accept();
+  const second = s.render().button().onPress();
+  assert.equal(s.render().choice(1).disabled, true);
+  s.finish();
+  await second;
+  assert.equal(s.device(), "b");
+  assert.equal(s.refreshed(), 1);
+});
+
+test("mfa: an empty or changed list and changed account never challenge a stale choice", async () => {
+  for (const mode of ["none", "removed", "switched"]) {
+    const s = screen("mfa", mode === "none" ? [] : ["a", "b"]);
+    if (mode === "none") assert.equal(s.render().count(), 0);
+    else s.render().choice(2).onPress();
+    s.render().field("code").onChangeText("123456");
+    if (mode === "removed") s.update(["a"]);
+    if (mode === "switched") s.update(["a", "b"], "other");
+    const submit = s.render().button().onPress();
+    s.finish();
+    await submit;
+    assert.equal(s.challenges(), 0);
+    assert.equal(s.render().field("code").value, "");
+    if (mode === "removed") assert.equal(s.render().count(), 0);
+    s.render().cancel().onPress();
+    assert.equal(s.cancelled(), 1);
+  }
+});
+
+test("mfa: cancellation excludes queued submits and can retry a failed sign out", async () => {
+  const s = screen("mfa", ["a", "b"]);
+  s.render().field("code").onChangeText("123456");
+  const ready = s.render();
+  s.offline(true);
+  const leaving = ready.cancel().onPress();
+  void ready.cancel().onPress();
+  void ready.field("code").onSubmitEditing();
+  assert.equal(s.attempts(), 0);
+  assert.equal(s.cancelled(), 1);
+  await leaving;
+  assert.equal(s.render().cancel().disabled, false);
+  s.offline(false);
+  await s.render().cancel().onPress();
+  assert.equal(s.cancelled(), 2);
+  assert.equal(s.challenges(), 0);
+});
+
+test("mfa: a queued submit cannot use the previously selected device", () => {
+  const s = screen("mfa", ["a", "b"]);
+  s.render().field("code").onChangeText("123456");
+  const ready = s.render();
+  ready.choice(2).onPress();
+  void ready.field("code").onSubmitEditing();
+  assert.equal(s.attempts(), 0);
+  assert.equal(s.render().field("code").value, "");
+});
