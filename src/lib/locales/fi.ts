@@ -347,6 +347,8 @@ export default {
       "Ensimmäinen kerta? Aktivoi tili myymälän sähköpostissa olevasta linkistä ja valitse salasana. Kirjaudu sitten sisään täällä.",
   },
   mfa: {
+    device: "Laite",
+    changed: "Vahvistusvaihtoehdot ovat muuttuneet. Tarkista laite ja yritä uudelleen.",
     title: "Kaksivaiheinen tunnistautuminen",
     intro: "Anna tunnistautumissovelluksesi kuusinumeroinen koodi.",
     code: "Koodi",
